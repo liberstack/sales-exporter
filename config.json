@@ -1,0 +1,13 @@
+{
+  "project_name": "radar-ofertas-jogos",
+  "currency": "USD",
+  "sources": [
+    {
+      "name": "CheapShark",
+      "api_url": "https://www.cheapshark.com/api/1.0/deals",
+      "page_size": 100,
+      "sort_by": "Deal Rating",
+      "on_sale": 1
+    }
+  ]
+}
