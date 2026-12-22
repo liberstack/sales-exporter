@@ -1,8 +1,8 @@
 # Radar de Ofertas — Jogos Digitais
 
-Projeto simples para consultar preços e descontos de jogos digitais usando a API pública CheapShark. O nicho foi escolhido porque já oferece dados estruturados, muitos produtos e várias lojas, sem precisar depender de seletores HTML frágeis.
+Dashboard de preços e descontos de jogos digitais usando a API pública CheapShark.
 
-## Executar no Windows
+## Desenvolvimento local
 
 ```
 python -m venv .venv
@@ -11,24 +11,20 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Abra o `index.html` pelo Live Server do VS Code. O Live Server roda o frontend e o `main.py` roda a API em `http://127.0.0.1:5000`.
+Abra `index.html` pelo Live Server. Localmente, o frontend tenta usar o Flask em `http://127.0.0.1:5000`.
 
-Teste a API em:
+## GitHub Pages
 
-- `http://127.0.0.1:5000/health`
+O arquivo `.github/workflows/pipeline.yml` faz tudo automaticamente:
 
-- `http://127.0.0.1:5000/api/products`
+1. instala as dependências;
 
-## Arquivos
+1. consulta as ofertas;
 
-- `index.html`: frontend com CSS e JavaScript inline.
+1. gera `products.json`;
 
-- `main.py`: API Flask e exportações CSV/JSON.
+1. publica `index.html` e `products.json` no GitHub Pages.
 
-- `scraper.py`: consulta a CheapShark e normaliza as ofertas.
+O workflow executa a cada push na branch `main`, manualmente pelo botão **Run workflow** e a cada seis horas. No GitHub, configure em **Settings → Pages → Source** a opção **GitHub Actions**.
 
-- `config.json`: URL e parâmetros da fonte.
-
-- `products.json`: cache local criado automaticamente.
-
-O GitHub Pages hospeda apenas o frontend. Para o botão de atualização funcionar depois do deploy, a API Flask deverá ser hospedada separadamente e `RADAR_API_BASE` deverá apontar para ela.
+No GitHub Pages, o frontend usa o `products.json` gerado pelo pipeline e não depende de um servidor Flask ou de `localhost`.
