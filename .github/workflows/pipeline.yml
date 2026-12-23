@@ -36,7 +36,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Atualizar produtos
-        run: python main.py --scrape
+        run: python -u main.py --scrape
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5

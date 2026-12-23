@@ -41,7 +41,7 @@ def request_json(session: requests.Session, url: str, params: dict | None = None
         except (requests.ConnectionError, requests.Timeout) as exc:
             error = str(exc)
         # Bloqueio longo: não vale a pena segurar o workflow.
-        if attempt == retries or wait > 120:
+        if attempt == retries or wait > 60:
             break
         print(f'{error}; nova tentativa em {wait}s ({attempt}/{retries})')
         time.sleep(wait)
@@ -98,6 +98,7 @@ def refresh_products(config: dict) -> tuple[list[dict], str]:
     collected_at = datetime.now(timezone.utc).isoformat()
     deals: dict[str, dict] = {}  # chave = dealUrl, para eliminar repetidas
 
+    start = time.monotonic()
     for page in range(max_pages):
         try:
             raw, headers = request_json(session, api_url, {**params, 'pageNumber': page})
@@ -113,7 +114,7 @@ def refresh_products(config: dict) -> tuple[list[dict], str]:
         # X-Total-Page-Count indica o índice da última página.
         last_page = headers.get('X-Total-Page-Count', '')
         print(f'Página {page + 1}: {len(deals)} ofertas acumuladas')
-        if not raw or (last_page.isdigit() and page >= int(last_page)):
+        if not raw or time.monotonic() - start > 480 or (last_page.isdigit() and page >= int(last_page)):
             break
         if page + 1 < max_pages:
             time.sleep(delay)
