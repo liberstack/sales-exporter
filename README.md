@@ -13,6 +13,16 @@ python main.py
 
 Abra `index.html` pelo Live Server. Localmente, o frontend tenta usar o Flask em `http://127.0.0.1:5000`.
 
+## Coleta de ofertas
+
+A CheapShark entrega no máximo 60 ofertas por página, então o scraper percorre várias páginas, remove repetidas e tenta novamente em caso de erro temporário. Ajuste em `config.json`:
+
+- `max_pages`: páginas consultadas (50 páginas = até 3.000 ofertas);
+- `delay_seconds`: pausa entre as páginas, para evitar bloqueio por excesso de requisições;
+- `store_id`: opcional, limita a coleta a uma loja.
+
+Para gerar o `products.json` sem subir o servidor: `python main.py --scrape`.
+
 ## GitHub Pages
 
 O arquivo `.github/workflows/pipeline.yml` faz tudo automaticamente:

@@ -19,6 +19,7 @@ concurrency:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -35,34 +36,18 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Atualizar produtos
-        run: |
-          python - <<'PY'
-          import json
-          from datetime import datetime, timezone
-          from pathlib import Path
-          from scraper import load_config, refresh_products
-
-          root = Path.cwd()
-          products, source = refresh_products(load_config(root / "config.json"))
-          payload = {
-              "updated_at": datetime.now(timezone.utc).isoformat(),
-              "source": source,
-              "products": products,
-          }
-          (root / "products.json").write_text(
-              json.dumps(payload, ensure_ascii=False, indent=2),
-              encoding="utf-8",
-          )
-          print(f"Produtos publicados: {len(products)}")
-          PY
+        run: python main.py --scrape
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
 
+      - name: Separar arquivos do site
+        run: mkdir _site && cp index.html products.json _site/
+
       - name: Preparar artefato do site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
       - name: Publicar GitHub Pages
         id: deployment
