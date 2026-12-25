@@ -1,6 +1,8 @@
 # Radar de Ofertas — Jogos Digitais
 
-Dashboard de preços e descontos de jogos digitais usando a API pública CheapShark.
+Dashboard estático de preços e descontos de jogos digitais, com dados da API pública [CheapShark](https://apidocs.cheapshark.com/).
+
+O GitHub Actions gera o `products.json` e o GitHub Pages publica o site. Não há servidor.
 
 ## Desenvolvimento local
 
@@ -9,32 +11,31 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 python main.py
+python -m http.server 8000
 ```
 
-Abra `index.html` pelo Live Server. Localmente, o frontend tenta usar o Flask em `http://127.0.0.1:5000`.
+Abra `http://localhost:8000`. O Live Server também funciona.
 
 ## Coleta de ofertas
 
-A CheapShark entrega no máximo 60 ofertas por página, então o scraper percorre várias páginas, remove repetidas e tenta novamente em caso de erro temporário. Ajuste em `config.json`:
+Ajustes em `config.json`:
 
-- `max_pages`: páginas consultadas (50 páginas = até 3.000 ofertas);
-- `delay_seconds`: pausa entre as páginas, para evitar bloqueio por excesso de requisições;
+- `max_pages`: páginas consultadas, com 60 ofertas cada (15 páginas = até 900 ofertas);
+- `delay_seconds`: pausa entre as páginas;
 - `store_id`: opcional, limita a coleta a uma loja.
 
-Para gerar o `products.json` sem subir o servidor: `python main.py --scrape`.
+A CheapShark limita requisições e avisa que coletas automáticas excessivas podem causar bloqueio, inclusive permanente. Aumente `max_pages` com cuidado.
+
+Se a coleta falhar no Actions, o site é publicado com os dados que já estavam no ar, e a execução mostra um aviso. Depois de 30 horas sem dados novos, a página informa que os preços podem estar desatualizados.
 
 ## GitHub Pages
 
-O arquivo `.github/workflows/pipeline.yml` faz tudo automaticamente:
+Em **Settings → Pages → Source**, escolha **GitHub Actions**.
 
-1. instala as dependências;
+O workflow `.github/workflows/pipeline.yml` roda a cada push na `main`, a cada 12 horas e manualmente em **Actions → Run workflow**.
 
-1. consulta as ofertas;
+### Se o agendamento parar
 
-1. gera `products.json`;
-
-1. publica `index.html` e `products.json` no GitHub Pages.
-
-O workflow executa a cada push na branch `main`, manualmente pelo botão **Run workflow** e a cada seis horas. No GitHub, configure em **Settings → Pages → Source** a opção **GitHub Actions**.
-
-No GitHub Pages, o frontend usa o `products.json` gerado pelo pipeline e não depende de um servidor Flask ou de `localhost`.
+- Em repositórios públicos, o GitHub desativa workflows agendados após 60 dias sem atividade. Reative na aba **Actions**.
+- O agendamento pode atrasar em horários de pico.
+- Para outros erros, abra a última execução e veja o passo **Atualizar produtos**.

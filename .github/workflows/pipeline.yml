@@ -5,7 +5,8 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: "0 */6 * * *"
+    # A cada 12 h: 09:23 e 21:23 de Brasília. Fora da hora cheia, que costuma atrasar.
+    - cron: "23 0,12 * * *"
 
 permissions:
   contents: read
@@ -14,7 +15,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
@@ -25,30 +26,33 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Baixar repositório
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Configurar Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
-          python-version: "3.x"
+          python-version: "3.13"
 
       - name: Instalar dependências
         run: pip install -r requirements.txt
 
-      - name: Atualizar produtos
-        run: python -u main.py --scrape
-
       - name: Configurar GitHub Pages
-        uses: actions/configure-pages@v5
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Atualizar produtos
+        run: python -u main.py
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
 
       - name: Separar arquivos do site
         run: mkdir _site && cp index.html products.json _site/
 
       - name: Preparar artefato do site
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
       - name: Publicar GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

@@ -6,8 +6,8 @@
       "name": "CheapShark",
       "api_url": "https://www.cheapshark.com/api/1.0/deals",
       "page_size": 60,
-      "max_pages": 50,
-      "delay_seconds": 1.5,
+      "max_pages": 15,
+      "delay_seconds": 8,
       "sort_by": "Deal Rating",
       "on_sale": 1
     }
